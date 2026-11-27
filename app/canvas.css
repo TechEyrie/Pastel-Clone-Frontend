@@ -1,0 +1,407 @@
+/* Canvas extras — loaded after globals.css */
+
+.stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.thread-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pin-static {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 10px;
+  font-weight: 700;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 4px rgba(30, 40, 90, 0.3);
+}
+
+.pin-static[data-team="1"] {
+  background: var(--violet);
+}
+
+.select.recapture {
+  width: auto;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  max-width: 150px;
+}
+
+/* snapshot comment card: parked on the page itself, always beside its mark */
+.anchor-popover {
+  position: absolute;
+  z-index: 40;
+  max-height: 68vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* docked composer / thread (live pages, where a floating card would fight the frame) */
+.dock {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 340px;
+  z-index: 14;
+  box-shadow: var(--shadow-lg);
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.dock-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* tool segmented control in the top bar */
+.segmented-sm button {
+  padding: 4px 9px;
+  font-size: 11.5px;
+}
+
+/* fallback when a live page cannot be previewed */
+.stage-fallback {
+  margin: 28px auto;
+  width: min(720px, calc(100% - 40px));
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stage-fallback h3 {
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.stage-fallback p {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.stage-fallback img {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  margin-top: 4px;
+}
+
+/* loading veil over the live frame */
+.frame-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.86);
+  font-size: 12.5px;
+  color: var(--muted);
+  z-index: 3;
+}
+
+/* page switcher add button */
+.page-tab.add {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* tiny inline list of engine options in the add-page dialog */
+.mini-engines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-engine {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.mini-engine.is-active {
+  border-color: #a9b4f6;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 550;
+}
+
+/* share links grid */
+.share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* the auto-cropped region, while it is still being rendered */
+.attach-chip.is-pending {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* ---- ready-for-recheck ------------------------------------------------ */
+
+/* a fix waiting on the client: green, not blue (open) or grey (resolved) */
+.pin.is-recheck {
+  background: #12856a;
+}
+
+.pin-static[data-recheck="1"] {
+  background: #12856a;
+}
+
+.region-mark.is-recheck {
+  border-color: #12856a;
+  background: rgba(18, 133, 106, 0.09);
+}
+
+.ellipse-mark.is-recheck {
+  border-color: #12856a;
+  background: rgba(18, 133, 106, 0.09);
+}
+
+.path-mark.is-recheck polyline,
+.shape-mark.is-recheck line {
+  stroke: #12856a;
+}
+
+.shape-mark.is-recheck .arrow-head {
+  fill: #12856a;
+}
+
+.pill-go {
+  background: rgba(18, 133, 106, 0.1);
+  color: #0d6b55;
+  border: 1px solid rgba(18, 133, 106, 0.22);
+}
+
+.verify-strip {
+  margin: 0 14px 10px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(18, 133, 106, 0.25);
+  background: rgba(18, 133, 106, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---- before / after ---------------------------------------------------- */
+
+.compare {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.compare-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+}
+
+.compare-frame {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 12px 40px -18px rgba(18, 20, 30, 0.35);
+}
+
+.compare-after,
+.compare-before {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the older capture shows through the clip-path set inline */
+.compare-before {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 14px rgba(0, 0, 0, 0.3);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.compare-tag {
+  position: absolute;
+  top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(17, 20, 33, 0.72);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.compare-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.compare-controls input[type="range"] {
+  flex: 1 1 auto;
+}
+
+/* ---- recovery code ----------------------------------------------------- */
+
+.recovery {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recovery-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.recovery-code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recovery-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.recovery-claim {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recovery-claim .input {
+  flex: 1 1 260px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* keep the tools bar above the rail on small screens */
+@media (max-width: 900px) {
+  /* Stacked layout: the stage has to keep a bounded height and scroll itself.
+     Left to grow (flex: 1 1 auto) it takes the full image height, overflows the
+     fixed 100vh shell and pushes the feedback list off-screen. */
+  .stage-wrap,
+  .stage {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+  }
+
+  .dock {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  /* narrow screens: the card still floats, just narrower, and never taller than
+     the (short) stage it is placed in — otherwise placing it can push the note
+     out of the visible area. */
+  .anchor-popover,
+  .anchor-popover.is-thread {
+    width: min(340px, calc(100vw - 44px));
+    max-height: min(70vh, 420px);
+  }
+}
+
+/* Phones: a 400px-tall card cannot sit inside a 230px stage, so it becomes a
+   sheet at the bottom of the screen. AnchorPopover decides that (it stops
+   writing top/left) and only adds this class, so nothing here needs to win an
+   inline style. Declared last so it also overrides the narrow-screen sizing in
+   the 900px block above. */
+.anchor-popover.is-sheet {
+  position: fixed;
+  inset: auto 10px 10px;
+  width: auto;
+  max-height: 62vh;
+  z-index: 80;
+}
