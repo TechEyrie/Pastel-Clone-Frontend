@@ -300,8 +300,6 @@ export function ThreadSidebar({
                           {initials(comment.author_name)}
                         </span>
                         <span className="thread-name truncate">{comment.author_name}</span>
-                        <span className={`sev-tag is-${severity}`}>{SEVERITY_LABELS[severity]}</span>
-                        <span className="thread-time">{relativeTime(comment.created_at)}</span>
                         <div className="thread-actions" onClick={(e) => e.stopPropagation()}>
                           {viewer.isTeam && !resolved && !comment.recheck_at && onRecheck && (
                             <button
@@ -332,6 +330,14 @@ export function ThreadSidebar({
                             </button>
                           )}
                         </div>
+                      </div>
+
+                      {/* Priority and age sit on their own line: in a 372px rail
+                          the whole label could not fit beside the name without
+                          breaking "Should fix" and "3m ago" in half. */}
+                      <div className="thread-sub">
+                        <span className={`sev-tag is-${severity}`}>{SEVERITY_LABELS[severity]}</span>
+                        <span className="thread-time">{relativeTime(comment.created_at)}</span>
                       </div>
 
                       <div className="thread-body">{comment.body}</div>

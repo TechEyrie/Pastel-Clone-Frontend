@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   CheckCheck,
+  ChevronDown,
   Eye,
   Link2,
+  MessageSquare,
   Paperclip,
   Pencil,
   RotateCcw,
@@ -479,6 +481,9 @@ export function ThreadPanel({
   canAssign = false,
   onAssign,
   posting = false,
+  collapsed = false,
+  onToggleCollapse,
+  onClose,
 }: {
   comment: CommentRow;
   number: number;
@@ -502,12 +507,19 @@ export function ThreadPanel({
   canAssign?: boolean;
   onAssign?: (userId: string | null) => void;
   posting?: boolean;
+  /** Folded down to its header, so the card stops covering the page under it. */
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  /** Dismiss the card completely and leave the page clear to browse. */
+  onClose?: () => void;
 }) {
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.body);
   const [savingEdit, setSavingEdit] = useState(false);
+  const replyBox = useRef<HTMLTextAreaElement>(null);
+  const replyList = useRef<HTMLDivElement>(null);
   const isMine =
     (Boolean(comment.author_user_id) && comment.author_user_id === authorId) ||
     (Boolean(comment.author_guest_id) && comment.author_guest_id === authorId) ||
@@ -521,14 +533,41 @@ export function ThreadPanel({
   const backlinks = (comment.referenced_by || [])
     .map((id) => ({ id, number: numberOf?.(id) }))
     .filter((item) => item.number);
+  const replies = comment.replies || [];
+  const replyCount = replies.length;
+  // The payload's viewer is the server's word on who this is; the identity cache
+  // can lag a request behind (a first-time guest gets its id on that response).
+  const viewerId = viewer.user?.id || viewer.guest?.id || authorId;
+
+  // The box grows with what is typed instead of scrolling a single line, and
+  // starts short so a quiet thread stays compact.
+  useEffect(() => {
+    const node = replyBox.current;
+    if (!node) return;
+    node.style.height = "auto";
+    const full = node.scrollHeight;
+    node.style.height = `${Math.min(120, full)}px`;
+    // Only scroll once the text really is taller than the box; otherwise
+    // Windows draws a scrollbar with arrow buttons in a one-line field.
+    node.style.overflowY = full > 120 ? "auto" : "hidden";
+  }, [reply]);
+
+  // A new reply from anyone lands at the bottom; keep it in view.
+  useEffect(() => {
+    const node = replyList.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [replyCount, collapsed]);
 
   async function send() {
     const text = reply.trim();
-    if (!text) return;
+    if (!text || sending) return;
     setSending(true);
     try {
       await onReply(text);
       setReply("");
+    } catch (error) {
+      // Keep the draft: a failed reply is usually a dropped connection.
+      toast(error instanceof Error ? error.message : "Could not send that reply.", "error");
     } finally {
       setSending(false);
     }
@@ -549,7 +588,7 @@ export function ThreadPanel({
   }
 
   return (
-    <div className="thread-panel">
+    <div className={`thread-panel${collapsed ? " is-collapsed" : ""}`}>
       <div className="pop-thread-head">
         <span
           className="pin-static"
@@ -569,10 +608,27 @@ export function ThreadPanel({
             {comment.visibility === "team" && <span className="pill pill-team">Team</span>}
             {!resolved && comment.recheck_at && <span className="pill pill-go">Ready to check</span>}
             {resolved && <span className="pill pill-ok">Resolved</span>}
+            {replyCount > 0 && (
+              <span className="pill pill-ghost" title={`${replyCount} ${replyCount === 1 ? "reply" : "replies"}`}>
+                <MessageSquare size={10} />
+                {replyCount}
+              </span>
+            )}
             {comment.edited_at && <span className="tiny muted">edited</span>}
           </div>
           <span className="tiny muted">{relativeTime(comment.created_at)}</span>
         </div>
+        {onToggleCollapse && (
+          <button
+            type="button"
+            className="icon-btn"
+            title={collapsed ? "Expand this comment" : "Minimize this comment"}
+            aria-expanded={!collapsed}
+            onClick={onToggleCollapse}
+          >
+            <ChevronDown size={14} className={`chevron${collapsed ? " is-flipped" : ""}`} />
+          </button>
+        )}
         {canManage && !resolved && !comment.recheck_at && onRecheck && (
           <button
             type="button"
@@ -583,7 +639,7 @@ export function ThreadPanel({
             <CheckCheck size={14} />
           </button>
         )}
-        {isMine && onEdit && !editing && (
+        {isMine && onEdit && !editing && !collapsed && (
           <button
             type="button"
             className="icon-btn"
@@ -602,14 +658,43 @@ export function ThreadPanel({
           title={resolved ? "Reopen" : "Resolve"}
           onClick={onResolve}
         >
-          {resolved ? <X size={14} /> : <Check size={14} />}
+          {resolved ? <RotateCcw size={14} /> : <Check size={14} />}
         </button>
         {canEdit && (
           <button type="button" className="icon-btn" title="Delete" onClick={onDelete}>
             <Trash2 size={14} />
           </button>
         )}
+        {onClose && (
+          <button
+            type="button"
+            className="icon-btn thread-close"
+            title="Close this comment"
+            aria-label="Close this comment"
+            onClick={onClose}
+          >
+            <X size={14} />
+          </button>
+        )}
       </div>
+
+      {collapsed && (
+        <button
+          type="button"
+          className="thread-peek"
+          onClick={onToggleCollapse}
+          title="Expand this comment"
+        >
+          <span className="peek-text">{comment.body}</span>
+          {replyCount > 0 && (
+            <span className="pill pill-ghost">
+              <MessageSquare size={10} />
+              {replyCount}
+            </span>
+          )}
+          <ChevronDown size={13} className="chevron is-flipped" />
+        </button>
+      )}
 
       {editing ? (
         <div className="edit-block">
@@ -779,35 +864,57 @@ export function ThreadPanel({
         )}
       </div>
 
-      {comment.replies && comment.replies.length > 0 && (
-        <div className="replies">
-          {comment.replies.map((item) => (
-            <div className="reply" key={item.id}>
-              <span
-                className="avatar"
-                style={{ background: tintFor(item.author_name), width: 22, height: 22, fontSize: 9 }}
-              >
-                {initials(item.author_name)}
-              </span>
-              <div className="grow">
-                <div className="reply-head">
-                  <strong>{item.author_name}</strong>
-                  <span>{relativeTime(item.created_at)}</span>
-                </div>
-                <div className="reply-body">
-                  <RichText text={item.body} people={people} numberToId={numberToId} onJump={onJump} />
+      {replyCount > 0 && (
+        <div className="replies" ref={replyList} aria-label="Replies" role="group">
+          <div className="replies-head">
+            <MessageSquare size={11} />
+            {replyCount === 1 ? "1 reply" : `${replyCount} replies`}
+          </div>
+          {replies.map((item) => {
+            const mine =
+              (Boolean(item.author_user_id) && item.author_user_id === viewerId) ||
+              (Boolean(item.author_guest_id) && item.author_guest_id === viewerId) ||
+              (!item.author_user_id && !item.author_guest_id && item.author_key === viewerId);
+            return (
+              <div className={`reply${mine ? " is-mine" : ""}`} key={item.id}>
+                <span
+                  className="avatar"
+                  style={{ background: tintFor(item.author_name), width: 22, height: 22, fontSize: 9 }}
+                >
+                  {initials(item.author_name)}
+                </span>
+                <div className="grow">
+                  <div className="reply-head">
+                    <strong>{item.author_name}</strong>
+                    {mine && <span className="reply-you">you</span>}
+                    <span>{relativeTime(item.created_at)}</span>
+                  </div>
+                  <div className="reply-body">
+                    <RichText text={item.body} people={people} numberToId={numberToId} onJump={onJump} />
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       {canComment && (
         <div className="reply-form">
-          <input
-            className="input"
-            placeholder="Reply…"
+          <span
+            className="avatar reply-avatar"
+            style={{ background: tintFor(viewer.name || "you") }}
+            aria-hidden
+          >
+            {initials(viewer.name || "?")}
+          </span>
+          <textarea
+            ref={replyBox}
+            className="input reply-input"
+            rows={1}
+            maxLength={4000}
+            placeholder={`Reply to ${comment.author_name.split(" ")[0] || "this comment"}…`}
+            aria-label="Write a reply"
             value={reply}
             onChange={(e) => setReply(e.target.value)}
             onKeyDown={(e) => {
@@ -815,6 +922,7 @@ export function ThreadPanel({
                 e.preventDefault();
                 void send();
               }
+              if (e.key === "Escape") setReply("");
             }}
           />
           <button
@@ -822,6 +930,7 @@ export function ThreadPanel({
             className="btn btn-primary btn-sm"
             onClick={() => void send()}
             disabled={!reply.trim() || sending}
+            title="Send reply (Enter)"
           >
             {sending ? <span className="spinner" /> : <Send size={12} />}
           </button>

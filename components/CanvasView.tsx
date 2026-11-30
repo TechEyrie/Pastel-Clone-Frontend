@@ -67,6 +67,8 @@ import { ThreadSidebar, type BulkAction } from "./ThreadSidebar";
 import { Toaster } from "./Toaster";
 
 const TOOL_BUTTONS = [
+  // Browsing is the resting state: looking at the page should never leave a mark.
+  { id: "browse", label: "Browse", hint: "just look around", icon: <Hand size={14} /> },
   { id: "pin", label: "Comment", hint: "drop a pin", icon: <Pin size={14} /> },
   { id: "region", label: "Box", hint: "drag a rectangle", icon: <Square size={14} /> },
   { id: "ellipse", label: "Circle", hint: "drag an ellipse", icon: <Circle size={14} /> },
@@ -113,9 +115,11 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pageId, setPageId] = useState<string | null>(null);
-  const [tool, setTool] = useState<Tool>("pin");
+  const [tool, setTool] = useState<Tool>("browse");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The floating card can be folded down so it stops covering the page.
+  const [collapsedId, setCollapsedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [name, setName] = useState("");
   const [nameOpen, setNameOpen] = useState(false);
@@ -470,6 +474,8 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
 
   function selectComment(comment: CommentRow) {
     setSelectedId(comment.id);
+    // Picking a thread always opens it: a fold is a per-visit convenience.
+    setCollapsedId(null);
     setDraft(null);
     setTab("feedback");
     if (comment.page_id !== pageId) {
@@ -483,6 +489,12 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
   function jumpToId(id: string) {
     const comment = visibleComments.find((item) => item.id === id);
     if (comment) selectComment(comment);
+  }
+
+  /** Dismiss the open card; the page is left clear and the pin stays put. */
+  function closeComment() {
+    setSelectedId(null);
+    setCollapsedId(null);
   }
 
   async function postComment(
@@ -520,6 +532,9 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
       );
       setDraft(null);
       setSelectedId(res.comment.id);
+      // The server may have just created this guest; take the id it issued so
+      // the new note is recognised as yours (edit, delete, "you" on replies).
+      if (!identityKey()) void load(true);
       toast("Comment added", "success");
     } catch (err) {
       toast(err instanceof Error ? err.message : "Could not post that comment.", "error");
@@ -634,6 +649,8 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
           }
         : prev,
     );
+    // Same as a new comment: a first-time guest gets its id on this response.
+    if (!identityKey()) void load(true);
   }
 
   async function patchComment(
@@ -1078,17 +1095,17 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
         <div className="segmented segmented-sm">
           <button
             type="button"
-            className={tool !== "browse" ? "is-active" : ""}
-            onClick={() => setTool("pin")}
-          >
-            Comment
-          </button>
-          <button
-            type="button"
             className={tool === "browse" ? "is-active" : ""}
             onClick={() => setTool("browse")}
           >
             Browse
+          </button>
+          <button
+            type="button"
+            className={tool !== "browse" ? "is-active" : ""}
+            onClick={() => setTool("pin")}
+          >
+            Comment
           </button>
         </div>
 
@@ -1242,6 +1259,7 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
                   onSelect={(id) => {
                     setDraft(null);
                     setSelectedId(id);
+                    setCollapsedId(null);
                   }}
                 />
               )}
@@ -1293,16 +1311,6 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
                 {marksHidden ? <Eye size={14} /> : <EyeOff size={14} />}
                 <span>{marksHidden ? "Show marks" : "Hide marks"}</span>
               </button>
-              <button
-                type="button"
-                className={`tool${tool === "browse" ? " is-active" : ""}`}
-                aria-pressed={tool === "browse"}
-                onClick={() => setTool("browse")}
-                title={`Browse without commenting (${TOOL_SHORTCUTS.browse})`}
-              >
-                <Hand size={14} />
-                <span>Browse</span>
-              </button>
             </div>
           )}
 
@@ -1349,6 +1357,11 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
                 canAssign={viewer.canAssign}
                 onAssign={(userId) => void assignComment(selectedComment, userId)}
                 canComment={viewer.canComment}
+                collapsed={collapsedId === selectedComment.id}
+                onToggleCollapse={() =>
+                  setCollapsedId((prev) => (prev === selectedComment.id ? null : selectedComment.id))
+                }
+                onClose={closeComment}
                 onReply={(body) => reply(selectedComment, body)}
                 onResolve={() =>
                   void patchComment(selectedComment, selectedComment.resolved_at ? "reopen" : "resolve")
@@ -1399,6 +1412,11 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
                   canAssign={viewer.canAssign}
                   onAssign={(userId) => void assignComment(selectedComment, userId)}
                   canComment={viewer.canComment}
+                  collapsed={collapsedId === selectedComment.id}
+                  onToggleCollapse={() =>
+                    setCollapsedId((prev) => (prev === selectedComment.id ? null : selectedComment.id))
+                  }
+                  onClose={closeComment}
                   onReply={(body) => reply(selectedComment, body)}
                   onResolve={() =>
                     void patchComment(selectedComment, selectedComment.resolved_at ? "reopen" : "resolve")

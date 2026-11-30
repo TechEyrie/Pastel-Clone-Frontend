@@ -177,7 +177,11 @@ export function SetupPanel({
             <pre>{RENDER_ENV}</pre>
           </div>
           <p style={{ marginTop: 12 }}>
-            Next goes to Vercel with one variable, which is what points the browser at Render.
+            Next goes to Vercel with one server-side variable. The browser never sees it: this app
+            proxies <code className="mono">/api/*</code> to Render from its own origin, which is what
+            keeps the sign-in cookie first-party. Do not add a{" "}
+            <code className="mono">NEXT_PUBLIC_API_URL</code> — that would send the browser straight
+            to Render and sign-in would bounce back to the login page.
           </p>
           <div className="code-block">
             <div className="code-head">

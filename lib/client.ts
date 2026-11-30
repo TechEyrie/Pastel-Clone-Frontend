@@ -16,15 +16,15 @@ export class ApiError extends Error {
 }
 
 /**
- * The UI is deployed on Vercel and the API on Render, so every request is
- * prefixed with NEXT_PUBLIC_API_URL. Left empty in development, where Next
- * rewrites /api/* to the local Express process.
+ * The API lives on Render, but the browser never talks to it directly: every
+ * call goes to this app's own origin, where app/api/[...path]/route.ts proxies
+ * it. A NEXT_PUBLIC_* base would be baked into the client bundle and turn the
+ * session cookie cross-site, which browsers drop — a sign-in then looks
+ * successful and immediately bounces back to /login. The API origin is
+ * server-side only (API_PROXY_TARGET); see DEPLOYMENT.md.
  */
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
-
 export function apiUrl(path: string): string {
-  if (!API_BASE || !path.startsWith("/")) return path;
-  return `${API_BASE}${path}`;
+  return path;
 }
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {

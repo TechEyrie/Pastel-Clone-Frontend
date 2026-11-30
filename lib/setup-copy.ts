@@ -12,4 +12,4 @@ IMAGEKIT_FOLDER=/eyrie
 PUBLIC_API_ORIGIN=https://eyrie-canvas-api.onrender.com
 ALLOWED_ORIGINS=https://your-app.vercel.app,https://*.vercel.app`;
 
-export const VERCEL_ENV = `NEXT_PUBLIC_API_URL=https://eyrie-canvas-api.onrender.com`;
+export const VERCEL_ENV = `API_PROXY_TARGET=https://eyrie-canvas-api.onrender.com`;

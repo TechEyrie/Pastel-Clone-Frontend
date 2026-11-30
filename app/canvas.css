@@ -23,6 +23,155 @@
   overflow: hidden;
 }
 
+/* ---- minimizing the card that floats over the page --------------------- */
+
+/* Folded card: keep the header and the one-line peek, drop everything else. */
+.thread-panel.is-collapsed > :not(.pop-thread-head):not(.thread-peek) {
+  display: none;
+}
+
+/* Folded card: one line of the note, the reply count, and the way back. */
+.thread-peek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 13px;
+  border: 0;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.thread-peek:hover {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.thread-peek .peek-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  transition: transform 0.15s ease;
+}
+
+.chevron.is-flipped {
+  transform: rotate(180deg);
+}
+
+/* The floating card is narrow: a compact header keeps the name, the tags and
+   the actions on two lines instead of three. */
+.pop-thread-head {
+  gap: 6px;
+  padding: 9px 11px;
+}
+
+.pop-thread-head .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+/* Closing is the way back to the page itself, so it reads as a dismissal. */
+.pop-thread-head .thread-close {
+  margin-left: 2px;
+}
+
+.pop-thread-head .thread-close:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---- comment cards in the rail ----------------------------------------- */
+
+/* The name takes what is left after the pin, the avatar and the actions, and
+   truncates there instead of pushing the rest of the header around. */
+.thread-head .thread-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.thread-head .thread-pick,
+.thread-head .pin-static,
+.thread-head .avatar,
+.thread-head .thread-actions {
+  flex: 0 0 auto;
+}
+
+/* Priority and age never wrap: they are one short label and one short date. */
+.thread-sub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin: -2px 0 6px;
+}
+
+.thread-sub .sev-tag,
+.thread-sub .thread-time {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ---- discussion on a comment ------------------------------------------- */
+
+.replies-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.reply-you {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(20, 22, 28, 0.06);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.reply-form {
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.reply-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
+  flex: 0 0 auto;
+}
+
+/* Multi-line replies: the box grows with the text instead of scrolling a line. */
+.reply-form .reply-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  max-height: 120px;
+  padding: 7px 10px;
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+.reply-form .btn {
+  height: 32px;
+  flex: 0 0 auto;
+}
+
 .pin-static {
   display: inline-flex;
   align-items: center;
