@@ -89,6 +89,23 @@
   color: var(--danger);
 }
 
+/* ---- floating tool bar -------------------------------------------------- */
+
+/* Centred with `left: 50%`, the bar's shrink-to-fit width is capped at half the
+   stage, so it wrapped into rows that were never needed. Size it to its buttons
+   and let max-width (above) only bite when the stage really is too narrow. */
+.tools {
+  width: max-content;
+}
+
+/* On a 320px phone the separator is the one thing that pushes the last tool
+   onto a line of its own; the icons read fine without it. */
+@media (max-width: 380px) {
+  .tools .tool-sep {
+    display: none;
+  }
+}
+
 /* ---- comment cards in the rail ----------------------------------------- */
 
 /* The name takes what is left after the pin, the avatar and the actions, and
@@ -118,6 +135,12 @@
 .thread-sub .thread-time {
   flex: 0 0 auto;
   white-space: nowrap;
+}
+
+/* Phones used to hide the age because the header had no room for it; on its own
+   line there is room, so keep it (this wins over the width-based rule alone). */
+.thread-sub .thread-time {
+  display: block;
 }
 
 /* ---- discussion on a comment ------------------------------------------- */
