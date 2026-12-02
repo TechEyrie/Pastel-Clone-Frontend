@@ -602,21 +602,9 @@ export function ThreadPanel({
           {initials(comment.author_name)}
         </span>
         <div className="grow" style={{ minWidth: 0 }}>
-          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-            <strong style={{ fontSize: 12.5 }}>{comment.author_name}</strong>
-            <span className={`sev-tag is-${severity}`}>{SEVERITY_LABELS[severity]}</span>
-            {comment.visibility === "team" && <span className="pill pill-team">Team</span>}
-            {!resolved && comment.recheck_at && <span className="pill pill-go">Ready to check</span>}
-            {resolved && <span className="pill pill-ok">Resolved</span>}
-            {replyCount > 0 && (
-              <span className="pill pill-ghost" title={`${replyCount} ${replyCount === 1 ? "reply" : "replies"}`}>
-                <MessageSquare size={10} />
-                {replyCount}
-              </span>
-            )}
-            {comment.edited_at && <span className="tiny muted">edited</span>}
-          </div>
-          <span className="tiny muted">{relativeTime(comment.created_at)}</span>
+          <strong className="thread-name" style={{ fontSize: 12.5 }}>
+            {comment.author_name}
+          </strong>
         </div>
         {onToggleCollapse && (
           <button
@@ -676,6 +664,23 @@ export function ThreadPanel({
             <X size={14} />
           </button>
         )}
+        {/* Priority, age and the status pills get the card's full width on their
+            own line: squeezed beside the name in this narrow header they broke
+            "Should fix" and "2m ago" in half. */}
+        <div className="thread-sub">
+          <span className={`sev-tag is-${severity}`}>{SEVERITY_LABELS[severity]}</span>
+          <span className="thread-time">{relativeTime(comment.created_at)}</span>
+          {comment.visibility === "team" && <span className="pill pill-team">Team</span>}
+          {!resolved && comment.recheck_at && <span className="pill pill-go">Ready to check</span>}
+          {resolved && <span className="pill pill-ok">Resolved</span>}
+          {replyCount > 0 && (
+            <span className="pill pill-ghost" title={`${replyCount} ${replyCount === 1 ? "reply" : "replies"}`}>
+              <MessageSquare size={10} />
+              {replyCount}
+            </span>
+          )}
+          {comment.edited_at && <span className="tiny muted">edited</span>}
+        </div>
       </div>
 
       {collapsed && (

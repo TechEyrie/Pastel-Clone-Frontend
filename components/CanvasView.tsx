@@ -1264,6 +1264,64 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
                 />
               )}
             </div>
+            {/* The note floats beside its own mark — left of it, or above it — so the
+                marked area stays visible while the comment is written and read. It has
+                to live inside the stage's scroller: it is placed in that element's
+                scroll space, and anywhere else it drifts by the scroll distance. */}
+            {mode === "snapshot" && !compare && (draft || selectedComment) && (
+              <AnchorPopover
+                anchor={(draft?.anchor ?? selectedComment?.anchor) as Anchor}
+                stageRef={stageRef}
+                imageRef={imageRef}
+                thread={!draft}
+              >
+                {draft ? (
+                  <Composer
+                    canTeam={viewer.isTeam}
+                    posting={posting}
+                    onSubmit={postComment}
+                    onUpload={uploadImage}
+                    onCancel={cancelDraft}
+                    extraAttachments={extraAttachments}
+                    pendingShot={shotPending}
+                    people={payload.people}
+                    canvasId={canvasId}
+                    token={token}
+                  />
+                ) : selectedComment ? (
+                  <ThreadPanel
+                    comment={selectedComment}
+                    number={numbers.get(selectedComment.id) ?? 0}
+                    viewer={viewer}
+                    authorId={identityKey()}
+                    people={payload.people}
+                    numberOf={(id) => numbers.get(id)}
+                    numberToId={numberToId}
+                    onJump={jumpToId}
+                    canAssign={viewer.canAssign}
+                    onAssign={(userId) => void assignComment(selectedComment, userId)}
+                    canComment={viewer.canComment}
+                    collapsed={collapsedId === selectedComment.id}
+                    onToggleCollapse={() =>
+                      setCollapsedId((prev) => (prev === selectedComment.id ? null : selectedComment.id))
+                    }
+                    onClose={closeComment}
+                    onReply={(body) => reply(selectedComment, body)}
+                    onResolve={() =>
+                      void patchComment(selectedComment, selectedComment.resolved_at ? "reopen" : "resolve")
+                    }
+                    onReopen={() => void patchComment(selectedComment, "reopen")}
+                    onRecheck={() => void patchComment(selectedComment, "request-recheck")}
+                    onSeverity={(severity) => void patchComment(selectedComment, "severity", { severity })}
+                    onEdit={(body) => editComment(selectedComment, body)}
+                    canManage={viewer.isTeam}
+                    onDelete={() => void patchComment(selectedComment, "delete")}
+                    onCopyLink={() => void copyCommentLink(selectedComment)}
+                  />
+                ) : null}
+              </AnchorPopover>
+            )}
+
           </div>
 
           {mode === "snapshot" && !compare && !marksHidden && activeComments.length > 0 && (
@@ -1377,61 +1435,6 @@ export function CanvasView({ canvasId, token }: { canvasId: string; token?: stri
             </div>
           )}
 
-          {/* The note floats beside its own mark — left of it, or above it — so the
-              marked area stays visible while the comment is written and read. */}
-          {mode === "snapshot" && !compare && (draft || selectedComment) && (
-            <AnchorPopover
-              anchor={(draft?.anchor ?? selectedComment?.anchor) as Anchor}
-              stageRef={stageRef}
-              imageRef={imageRef}
-              thread={!draft}
-            >
-              {draft ? (
-                <Composer
-                  canTeam={viewer.isTeam}
-                  posting={posting}
-                  onSubmit={postComment}
-                  onUpload={uploadImage}
-                  onCancel={cancelDraft}
-                  extraAttachments={extraAttachments}
-                  pendingShot={shotPending}
-                  people={payload.people}
-                  canvasId={canvasId}
-                  token={token}
-                />
-              ) : selectedComment ? (
-                <ThreadPanel
-                  comment={selectedComment}
-                  number={numbers.get(selectedComment.id) ?? 0}
-                  viewer={viewer}
-                  authorId={identityKey()}
-                  people={payload.people}
-                  numberOf={(id) => numbers.get(id)}
-                  numberToId={numberToId}
-                  onJump={jumpToId}
-                  canAssign={viewer.canAssign}
-                  onAssign={(userId) => void assignComment(selectedComment, userId)}
-                  canComment={viewer.canComment}
-                  collapsed={collapsedId === selectedComment.id}
-                  onToggleCollapse={() =>
-                    setCollapsedId((prev) => (prev === selectedComment.id ? null : selectedComment.id))
-                  }
-                  onClose={closeComment}
-                  onReply={(body) => reply(selectedComment, body)}
-                  onResolve={() =>
-                    void patchComment(selectedComment, selectedComment.resolved_at ? "reopen" : "resolve")
-                  }
-                  onReopen={() => void patchComment(selectedComment, "reopen")}
-                  onRecheck={() => void patchComment(selectedComment, "request-recheck")}
-                  onSeverity={(severity) => void patchComment(selectedComment, "severity", { severity })}
-                  onEdit={(body) => editComment(selectedComment, body)}
-                  canManage={viewer.isTeam}
-                  onDelete={() => void patchComment(selectedComment, "delete")}
-                  onCopyLink={() => void copyCommentLink(selectedComment)}
-                />
-              ) : null}
-            </AnchorPopover>
-          )}
         </div>
 
         <ThreadSidebar

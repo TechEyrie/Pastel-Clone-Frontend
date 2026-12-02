@@ -2716,6 +2716,9 @@ select {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--muted);
+  /* A priority is one label: in a squeezed header it used to split into
+     "SHOULD" / "FIX" and spill out of its pill. */
+  white-space: nowrap;
 }
 .sev-tag.is-blocker { color: #fff; background: #b23b23; border-color: #b23b23; }
 .sev-tag.is-nit { color: #4c5560; }

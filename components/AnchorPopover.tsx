@@ -26,7 +26,13 @@ const sheetMedia = () => window.matchMedia(SHEET_QUERY);
 function subscribeSheet(onChange: () => void) {
   const media = sheetMedia();
   media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
+  // Rotation and window resizing cross the breakpoint too, and a card that was
+  // floating on a wide screen must become a sheet without a reload.
+  window.addEventListener("resize", onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+    window.removeEventListener("resize", onChange);
+  };
 }
 
 /** True when the card has to sit as a sheet rather than beside the mark. */
@@ -79,13 +85,26 @@ export function AnchorPopover({
     const stage = stageRef.current;
     const image = imageRef.current;
     const node = card.current;
-    if (sheet || !stage || !image || !node) return;
+    if (sheet || !stage || !image || !node) {
+      // The sheet is placed by CSS, so any cap from the floating card must go.
+      if (node) node.style.maxHeight = "";
+      return;
+    }
 
     const stageRect = stage.getBoundingClientRect();
     const imageRect = image.getBoundingClientRect();
     if (!imageRect.width || !imageRect.height) return;
 
-    // Where the page starts, in the stage's scroll space.
+    // The card is rendered inside the stage's scroll area, so the stage clips it:
+    // fit it to the room the page leaves before measuring, or a long composer
+    // loses its field and its Post button past the fold.
+    const overlay = bottomOverlay(stage);
+    const room = Math.max(180, stage.clientHeight - EDGE * 2 - overlay);
+    if (node.offsetHeight > room) node.style.maxHeight = `${room}px`;
+    else if (node.offsetHeight < room - 1 && node.style.maxHeight) node.style.maxHeight = "";
+
+    // Where the page starts, in the stage's scroll space — the same space the card
+    // is positioned in, so the two never disagree however far the page is scrolled.
     const originX = imageRect.left - stageRect.left + stage.scrollLeft;
     const originY = imageRect.top - stageRect.top + stage.scrollTop;
 
@@ -111,7 +130,7 @@ export function AnchorPopover({
     const minLeft = stage.scrollLeft + EDGE;
     const minTop = stage.scrollTop + EDGE;
     const maxLeft = stage.scrollLeft + stage.clientWidth - EDGE - cardWidth;
-    const maxTop = stage.scrollTop + stage.clientHeight - EDGE - bottomOverlay(stage) - cardHeight;
+    const maxTop = stage.scrollTop + stage.clientHeight - EDGE - overlay - cardHeight;
 
     const clamp = (value: number, min: number, max: number) =>
       Math.max(min, Math.min(Math.max(min, max), value));
@@ -135,10 +154,15 @@ export function AnchorPopover({
       next = { left: leftOf, top: above };
     }
 
-    setPos({
+    const placed = {
       left: clamp(next.left, minLeft, maxLeft),
       top: clamp(next.top, minTop, maxTop),
-    });
+    };
+    // Scrolling re-places every frame: keep the same state when nothing moved so
+    // the card does not re-render for every pixel of a long page.
+    setPos((prev) =>
+      prev && prev.left === placed.left && prev.top === placed.top ? prev : placed,
+    );
   }, [anchor, imageRef, sheet, stageRef]);
 
   useLayoutEffect(() => {
@@ -160,10 +184,18 @@ export function AnchorPopover({
     for (const overlay of overlays) observer.observe(overlay);
     window.addEventListener("resize", place);
     image?.addEventListener("load", place);
+
+    // The card lives in the stage's scroll space, but it is clamped into the part
+    // of that space you can see. That band moves as the page scrolls — picking a
+    // note from the list scrolls to it — so follow it. Scroll events already come
+    // at most once a frame, and place() keeps its state when nothing moved.
+    stage?.addEventListener("scroll", place, { passive: true });
+
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", place);
       image?.removeEventListener("load", place);
+      stage?.removeEventListener("scroll", place);
     };
   }, [place, imageRef, stageRef, sheet]);
 

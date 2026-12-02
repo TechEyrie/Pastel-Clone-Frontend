@@ -72,6 +72,35 @@
 .pop-thread-head {
   gap: 6px;
   padding: 9px 11px;
+  /* The meta row below takes a line of its own, so the header must wrap. */
+  flex-wrap: wrap;
+}
+
+/* The name gets the end of the first line: two lines at most, never a wall of
+   text pushing the pin, the avatar and the actions apart. */
+.pop-thread-head .thread-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Priority, age and status across the full card, lined up under the name:
+   pin (22) + avatar (26) + the two 6px gaps. Sharing the name's narrow line
+   split "Should fix" and "2m ago" mid-word. */
+.pop-thread-head .thread-sub {
+  flex: 0 0 100%;
+  margin: 1px 0 0;
+  padding-left: 60px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.pop-thread-head .thread-sub > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .pop-thread-head .icon-btn {
